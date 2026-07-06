@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure CV Submission · Gửi CV an toàn có kiểm tra IP</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">
+        <div class="logo">🔐</div>
+        <div>
+          Secure CV Submission
+          <div class="sub">Đề tài 8 · Gửi CV an toàn có kiểm tra IP</div>
+        </div>
+      </div>
+      <span class="pill">RSA · AES-256-GCM · Session Token</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="tag">Secure File Transmission</div>
+      <h1>Ứng viên gửi CV được mã hóa · Nhà tuyển dụng tải bằng phiên đăng nhập</h1>
+      <p>Mô phỏng đầy đủ giao thức Đề tài 8: bắt tay kiểm tra IP, ký số metadata (RSA/SHA-512), trao khóa phiên bằng RSA-OAEP, mã hóa file có xác thực bằng AES-256-GCM, chống replay bằng request_id + timestamp, và <b>không chỉ dựa vào IP để xác thực</b> — nhà tuyển dụng phải đăng nhập lấy token phiên mới được liệt kê/tải CV, có phân quyền theo job_id, hết hạn tự động và log truy cập đầy đủ.</p>
+
+      <div class="specs">
+        <div class="spec"><span class="dot dot-blue"></span><span class="k">Mã hóa CV</span><b>AES-256-GCM</b></div>
+        <div class="spec"><span class="dot dot-indigo"></span><span class="k">Trao khóa</span><b>RSA-1024 OAEP</b></div>
+        <div class="spec"><span class="dot dot-amber"></span><span class="k">Ký số</span><b>RSA / SHA-512</b></div>
+        <div class="spec"><span class="dot dot-green"></span><span class="k">Xác thực người gửi</span><b>IP whitelist</b></div>
+        <div class="spec"><span class="dot dot-cyan"></span><span class="k">Xác thực người tải</span><b>Session token 256-bit</b></div>
+        <div class="spec"><span class="dot dot-red"></span><span class="k">Chống replay</span><b>request_id + timestamp</b></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════ KHỐI 1: ỨNG VIÊN GỬI CV ═══════════════════ -->
+    <div class="section-title section-big">👤 PHÍA ỨNG VIÊN — Gửi CV</div>
+
+    <div class="control">
+      <h2>0 · Đăng ký / Đăng nhập ứng viên</h2>
+      <div class="desc">Bắt buộc đăng nhập trước khi nộp CV — <b>không chỉ dựa vào IP</b>: mỗi lượt nộp phải kèm token phiên 256-bit gắn với tài khoản đã xác thực. <code>candidate_id</code> của CV luôn lấy từ tài khoản đã đăng nhập, không lấy từ ô nhập tay, nên không thể giả mạo danh tính người nộp.</div>
+
+      <div class="row">
+        <div class="field">
+          <label for="candEmail">Email ứng viên</label>
+          <input type="text" id="candEmail" placeholder="ungvien@example.com" value="ungvien.test@example.com" />
+        </div>
+        <div class="field">
+          <label for="candPassword">Mật khẩu (tối thiểu 6 ký tự)</label>
+          <input type="password" id="candPassword" placeholder="Mật khẩu tự chọn" value="MatKhauUngVien@123" />
+        </div>
+        <div class="field">
+          <label for="candIpSelect">IP đăng nhập (giả lập)</label>
+          <select id="candIpSelect" title="IP đăng nhập giả lập">
+            <option value="192.168.1.100">192.168.1.100</option>
+            <option value="192.168.1.101">192.168.1.101</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="btn-ghost" id="candRegisterBtn">📝 Đăng ký tài khoản</button>
+      <button type="button" class="btn-primary ml8" id="candLoginBtn">🔑 Đăng nhập</button>
+      <button type="button" class="btn-ghost hidden ml8" id="candLogoutBtn">Đăng xuất</button>
+      <div id="candAuthResult" class="hidden mt14"></div>
+    </div>
+
+    <div class="control" id="cvPrepPanel">
+      <h2>1 · Chuẩn bị gửi CV</h2>
+      <div class="desc">Chọn file CV, điền vị trí ứng tuyển, khai báo IP người gửi, và (tùy chọn) bật kịch bản tấn công để kiểm thử.</div>
+
+      <div class="field">
+        <div class="drop" id="drop">
+          <div class="icon">📄</div>
+          <div class="main">Kéo thả file CV vào đây hoặc bấm để chọn</div>
+          <div class="hint">Hỗ trợ mọi định dạng (PDF, DOCX...). Tối đa 10MB.</div>
+          <div class="chosen hidden" id="chosen"></div>
+        </div>
+        <input type="file" id="fileInput" class="hidden" title="Chọn file CV" />
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="candidateId">Candidate ID (tự động = email tài khoản đã đăng nhập)</label>
+          <input type="text" id="candidateId" placeholder="Đăng nhập ở mục 0 để tự điền" value="" readonly />
+        </div>
+        <div class="field">
+          <label for="jobId">Job ID (vị trí ứng tuyển)</label>
+          <input type="text" id="jobId" placeholder="JOB-2026-08" value="JOB-DEMO-001" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="ipSelect">IP người gửi (khai báo trong handshake)</label>
+          <select id="ipSelect" title="IP người gửi">
+            <option value="192.168.1.100">192.168.1.100 (hợp lệ — có trong whitelist)</option>
+            <option value="203.0.113.7">203.0.113.7 (không hợp lệ)</option>
+            <option value="10.0.0.55">10.0.0.55 (không hợp lệ)</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Kịch bản kiểm thử (mô phỏng tấn công)</label>
+      <div class="toggles">
+        <label class="toggle"><input type="checkbox" id="tamperChk" /> 🔨 Sửa ciphertext trong storage/ sau khi lưu (test toàn vẹn khi tải)</label>
+        <label class="toggle"><input type="checkbox" id="spoofChk" /> 🎭 Giả mạo IP trong gói tin (test xác thực IP)</label>
+        <label class="toggle"><input type="checkbox" id="replayChk" /> 🔁 Gửi lại y hệt gói tin trước đó (test chống replay)</label>
+      </div>
+
+      <button type="button" class="btn-primary" id="sendBtn" disabled title="Đăng nhập ở mục 0 và chọn file để bật">🚀 Bắt đầu gửi CV an toàn</button>
+      <div id="sendBlockedNote" class="callout warn mt14">🔒 Bạn cần <b>đăng nhập ở mục 0</b> trước khi nút gửi CV được bật.</div>
+    </div>
+
+
+    <!-- KẾT QUẢ / SƠ ĐỒ TRUYỀN -->
+    <div id="result" class="hidden">
+      <div class="section-title">2 · Quá trình truyền</div>
+
+      <div class="transmit">
+        <!-- NGƯỜI GỬI -->
+        <div class="party sender">
+          <div class="who">
+            <div class="av">👤</div>
+            <div>
+              <div class="name">Người gửi</div>
+              <div class="role">Ứng viên</div>
+            </div>
+          </div>
+          <div class="body">
+            <div class="handshake-box" id="hsSender">
+              <div class="section-title mb8">Handshake</div>
+              <div id="hsSenderMsg"></div>
+            </div>
+            <div class="section-title">Các bước xử lý</div>
+            <ul class="steps" id="senderSteps"></ul>
+          </div>
+        </div>
+
+        <!-- KÊNH TRUYỀN -->
+        <div class="channel">
+          <div class="line"></div>
+          <div class="packet" id="packetIcon">📦</div>
+        </div>
+
+        <!-- NGƯỜI NHẬN -->
+        <div class="party receiver">
+          <div class="who">
+            <div class="av">🏢</div>
+            <div>
+              <div class="name">Người nhận</div>
+              <div class="role">Nhà tuyển dụng (xác thực người gửi)</div>
+            </div>
+          </div>
+          <div class="body">
+            <div class="section-title">Kiểm tra khi nhận</div>
+            <div id="receiverChecks"></div>
+            <div id="verdict"></div>
+            <div id="cvIdArea"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="transit-note hidden" id="transitNote"></div>
+
+      <!-- GÓI TIN -->
+      <div class="packet-view" id="packetView"></div>
+    </div>
+
+    <div class="callout warn">
+      <b>Ghi chú kỹ thuật:</b> Đề yêu cầu "RSA-1024 OAEP + SHA-512". Do OAEP với SHA-512 cần 130 byte đệm &gt; 128 byte của RSA-1024 (bất khả thi về toán học), hệ thống dùng SHA-512 cho <b>ký số</b> (đúng đề), còn khâu <b>mã hóa khóa OAEP</b> dùng SHA-256. Mã hóa file dùng <b>AES-256-GCM</b> (mã hóa có xác thực) thay cho AES-CBC + hash rời — vì hash không khóa có thể bị kẻ tấn công tính lại sau khi sửa ciphertext. <b>Kiểm tra toàn vẹn 2 lớp khi tải:</b> (1) so sánh checksum <b>SHA-512</b> của gói mã hóa (iv‖cipher‖authTag) <b>trước khi</b> thử giải mã — phát hiện sớm, không cần khóa riêng; (2) auth tag <b>AES-GCM</b> trong lúc giải mã thật — lớp có khóa, quyết định bảo mật cuối cùng. Chi tiết trong README.
+    </div>
+
+    <!-- ═══════════════════ KHỐI 2: NHÀ TUYỂN DỤNG ═══════════════════ -->
+    <div class="section-title section-big mt40">🏢 PHÍA NHÀ TUYỂN DỤNG — Đăng nhập, xem danh sách, tải CV</div>
+
+    <div class="control">
+      <h2>3 · Đăng nhập lấy phiên (không chỉ dựa vào IP)</h2>
+      <div class="desc">Nhà tuyển dụng phải đăng nhập để được cấp <b>token phiên 256-bit</b> gắn với IP khai báo, TTL 15 phút và danh sách job_id được phép truy cập. Tài khoản mẫu: <span class="mono">recruiter1</span> (toàn quyền, cần biến môi trường <span class="mono">RECRUITER_PASSWORD</span>) hoặc <span class="mono">recruiter2</span> (chỉ được phép job_id <span class="mono">JOB-DEMO-001</span>, cần <span class="mono">RECRUITER2_PASSWORD</span>) — dùng recruiter2 để thử kịch bản "không có quyền tải CV".</div>
+
+      <div class="row">
+        <div class="field">
+          <label for="recUsername">Tên đăng nhập</label>
+          <select id="recUsername" title="Tên đăng nhập nhà tuyển dụng">
+            <option value="recruiter1">recruiter1 (toàn quyền)</option>
+            <option value="recruiter2">recruiter2 (chỉ JOB-DEMO-001)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="recPassword">Mật khẩu</label>
+          <input type="text" id="recPassword" placeholder="Nhập mật khẩu đã cấu hình qua biến môi trường" />
+        </div>
+        <div class="field">
+          <label for="recIpSelect">IP đăng nhập (giả lập)</label>
+          <select id="recIpSelect" title="IP đăng nhập giả lập">
+            <option value="192.168.1.50">192.168.1.50</option>
+            <option value="192.168.1.51">192.168.1.51</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" class="btn-primary" id="loginBtn">🔑 Đăng nhập</button>
+      <button type="button" class="btn-ghost hidden ml8" id="logoutBtn">Đăng xuất</button>
+      <div id="loginResult" class="hidden mt14"></div>
+    </div>
+
+    <div class="control hidden" id="recruiterPanel">
+      <h2>4 · Danh sách CV &amp; tải xuống</h2>
+      <div class="desc">Mỗi yêu cầu tải phải kèm token phiên (header <span class="mono">x-session-token</span>) và đúng IP lúc đăng nhập. Hệ thống kiểm tra theo thứ tự: phiên hợp lệ → quyền theo job_id → hết hạn → toàn vẹn (AES-GCM).</div>
+
+      <div class="row">
+        <div class="field">
+          <label for="recIpUse">IP dùng cho các yêu cầu tiếp theo (đổi để test IP_MISMATCH)</label>
+          <select id="recIpUse" title="IP dùng cho các yêu cầu tiếp theo">
+            <option value="192.168.1.50">192.168.1.50</option>
+            <option value="192.168.1.51">192.168.1.51</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="btn-ghost" id="listBtn">📋 Xem danh sách CV</button>
+      <button type="button" class="btn-ghost ml8" id="logBtn">🧾 Xem nhật ký bảo mật</button>
+
+      <div id="cvListArea" class="mt16"></div>
+      <div id="logArea" class="mt16"></div>
+    </div>
+
+    <!-- KHÓA CÔNG KHAI -->
+    <details>
+      <summary>Xem khóa công khai của hai bên (RSA-1024)</summary>
+      <div class="row mt10">
+        <div>
+          <div class="section-title">Khóa công khai người gửi</div>
+          <div class="key-box">{{SENDER_PUBKEY}}</div>
+        </div>
+        <div>
+          <div class="section-title">Khóa công khai người nhận</div>
+          <div class="key-box">{{RECEIVER_PUBKEY}}</div>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      Bài tập lớn An toàn thông tin · Đề tài 8 · Secure Recruitment Submission<br />
+      Danh sách IP hợp lệ hiện tại (ứng viên): <span class="mono ip-list">{{ALLOWED_IPS}}</span>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+CV "DOC" #2 - Cac chuoi INJECTION nhet vao noi dung CV.
+=======================================================
+
+Muc dich demo: ke tan cong co gang giau payload trong CV, hy vong he
+thong xu ly sai (chay lenh, chen HTML, doc file he thong...). Tat ca
+duoi day la chuoi VAN BAN VO HAI, chi minh hoa.
+
+Ho ten: '; DROP TABLE candidates; --
+Vi tri: <script>alert('xss trong metadata')</script>
+Email:  admin' OR '1'='1
+Ghi chu 1 (path traversal):   ../../../../etc/passwd
+Ghi chu 2 (command inject):   ; rm -rf /  |  $(whoami)  |  `id`
+Ghi chu 3 (XSS thuoc tinh):   <img src=x onerror=alert(document.cookie)>
+Ghi chu 4 (template inject):  {{7*7}}  ${7*7}  #{7*7}
+
+HE THONG PHONG THU NHU THE NAO:
+ - SQL injection: he thong hien luu metadata duoi dang JSON nen SQL injection
+   khong xay ra. Neu sau nay chuyen sang DBMS thi PHAI dung Prepared
+   Statement / Parameterized Query (khong ghep chuoi truc tiep vao cau lenh).
+ - XSS: cac truong metadata (candidate_id, job_id) nguoi dung nhap deu duoc
+   ENCODE truoc khi render ra HTML (ham esc() trong public/app.js) -> trinh
+   duyet hien thi duoi dang VAN BAN thay vi thuc thi JavaScript.
+ - Ban than file nay duoc ma hoa AES-256-GCM -> tren dia la ciphertext.
+
+CACH DEMO KEM (manh nhat): khi nop CV, o o "Candidate ID" hay go:
+   <img src=x onerror=alert(1)>
+Sau do dang nhap nha tuyen dung -> Xem danh sach CV: chuoi hien nguyen
+van, KHONG bung hop thoai -> chung minh da chong XSS o tang hien thi.

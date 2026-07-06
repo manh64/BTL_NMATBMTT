@@ -1,0 +1,28 @@
+HO SO UNG TUYEN (CV)
+====================================
+
+Ho ten:            Tran Thi B
+Vi tri ung tuyen:  Frontend Developer  (job_id: JOB-2026-FE)
+Email:             tranthib@example.com
+Dien thoai:        0912 345 678
+Dia chi:           Da Nang
+
+MUC TIEU NGHE NGHIEP
+------------------------------------
+Xay dung giao dien web hien dai, chu trong trai nghiem nguoi dung va
+kha nang truy cap (accessibility).
+
+KINH NGHIEM
+------------------------------------
+- 2022 - 2026: Frontend Developer, Cong ty ABC
+    + Phat trien giao dien bang React, TypeScript.
+    + Toi uu hieu nang va kha nang truy cap WCAG.
+- He 2021: Thuc tap sinh thiet ke web.
+
+KY NANG
+------------------------------------
+HTML, CSS, JavaScript, React, Figma, kiem thu giao dien.
+
+GHI CHU: CV HOP LE thuoc vi tri JOB-2026-FE (khac JOB-DEMO-001).
+Dung file nay de demo PHAN QUYEN: recruiter2 (chi duoc JOB-DEMO-001)
+se bi TU CHOI 403 khi tai CV nay.

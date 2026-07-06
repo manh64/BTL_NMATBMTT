@@ -1,0 +1,18 @@
+HO SO UNG TUYEN - CV MAU (dung cho demo & kiem thu)
+=====================================================
+
+Ho ten: Nguyen Van A
+Vi tri ung tuyen: Backend Developer (JOB-DEMO-001)
+Email: ungvien.test@example.com
+Dien thoai: 0900-000-000
+
+Qua trinh lam viec:
+- 2023-2026: Lap trinh vien tai Cong ty Vi Du, phat trien API Node.js/Express.
+- 2021-2023: Thuc tap sinh phat trien phan mem.
+
+Ky nang: JavaScript/TypeScript, Node.js, Express, bao mat ung dung web,
+mat ma hoc ung dung (AES-GCM, RSA-OAEP, chu ky so).
+
+Ghi chu: Day la file mau, khong chua thong tin ca nhan that, chi dung de
+kiem thu tinh nang ma hoa/giai ma CV cua he thong Secure Recruitment
+Submission (De tai 8).

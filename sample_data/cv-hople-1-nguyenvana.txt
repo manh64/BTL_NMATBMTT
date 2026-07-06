@@ -1,0 +1,27 @@
+HO SO UNG TUYEN (CV)
+====================================
+
+Ho ten:            Nguyen Van A
+Vi tri ung tuyen:  Backend Developer  (job_id: JOB-DEMO-001)
+Email:             nguyenvana@example.com
+Dien thoai:        0901 234 567
+Dia chi:           Ha Noi
+
+MUC TIEU NGHE NGHIEP
+------------------------------------
+Tro thanh ky su backend vung ve bao mat ung dung web, dong gop vao cac
+he thong xu ly du lieu ca nhan an toan theo dung quy dinh phap luat.
+
+KINH NGHIEM
+------------------------------------
+- 2023 - 2026: Backend Developer, Cong ty Vi Du
+    + Phat trien REST API bang Node.js/Express.
+    + Trien khai ma hoa AES-GCM va quan ly phien dang nhap.
+- 2021 - 2023: Thuc tap sinh phat trien phan mem.
+
+KY NANG
+------------------------------------
+JavaScript/TypeScript, Node.js, Express, SQL, Git, mat ma hoc ung dung.
+
+GHI CHU: Day la file CV mau HOP LE dung de demo luong gui/nhan an toan.
+Khong chua thong tin ca nhan that.
